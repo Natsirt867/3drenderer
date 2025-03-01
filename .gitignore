@@ -1,0 +1,14 @@
+# Ignore all editor files
+*.swp
+*.swo
+
+# Allowed files
+!*.c
+!*.h
+!Makefile
+
+# Ignore object files
+*.o
+
+# Ignore specific binary
+renderer
