@@ -1,6 +1,7 @@
 # Ignore all editor files
 *.swp
 *.swo
+*.idea
 
 # Allowed files
 !*.c

@@ -38,3 +38,19 @@ void array_free(void* array) {
         free(ARRAY_RAW_DATA(array));
     }
 }
+
+void arr_swap(triangle_t *array, int i, int j) {
+    triangle_t tmp = array[i];
+    array[i] = array[j];
+    array[j] = tmp;
+}
+
+void avg_depth_bubble_sort(triangle_t array[], int item_size) {
+    for (int i = 0; i < item_size - 1; i++) {
+        for (int j = 0; j < item_size - 1; j++) {
+            if (array[j].avg_depth < array[j + 1].avg_depth) {
+                arr_swap(array, j, j + 1);
+            }
+        }
+    }
+}
