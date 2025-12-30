@@ -2,8 +2,8 @@
 // Created by tristan on 12/4/25.
 //
 
-#ifndef INC_3DRENDERER_MATRIX_H
-#define INC_3DRENDERER_MATRIX_H
+#ifndef MATRIX_H
+#define MATRIX_H
 
 #include "vector.h"
 #include "math.h"
@@ -25,4 +25,4 @@ mat4_t mat4_make_perspective(float fov, float aspect, float znear, float zfar);
 
 mat4_t mat4_mul_mat4(mat4_t a, mat4_t b);
 vec4_t mat4_mul_vec4_project(mat4_t mat_proj, vec4_t v); 
-#endif //INC_3DRENDERER_MATRIX_H
+#endif 

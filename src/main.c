@@ -7,6 +7,7 @@
 #include "vector.h"
 #include "light.h"
 #include "mesh.h"
+#include "texture.h"
 #include "triangle.h"
 #include "array.h"
 #include "matrix.h"
@@ -50,12 +51,16 @@ void setup(void){
     float znear = 0.1;
     float zfar = 100.0;
     proj_matrix = mat4_make_perspective(fov, aspect, znear, zfar);
-    
+   
+    // Load the hardcoded texture data from the static array
+    mesh_texture = (uint32_t*)REDBRICK_TEXTURE;
+    texture_width = 64;
+    texture_height = 64;
 
     // Loads the cube values in the mesh data structure
-    //load_cube_mesh_data();
+    load_cube_mesh_data();
     //load_obj_file_data("./assets/f22.obj");
-    load_obj_file_data("./assets/cube.obj");
+    //load_obj_file_data("./assets/cube.obj");
 }
 
 void process_input(void){
@@ -126,8 +131,8 @@ void update(void){
 
     // Change the mesh scale/rotation values per animation frame
     mesh.rotation.x += 0.01;
-    mesh.rotation.y += 0.01;
-    mesh.rotation.z += 0.01;
+    //mesh.rotation.y += 0.01;
+    //mesh.rotation.z += 0.01;
 
     //mesh.scale.x += 0.01;
     //mesh.scale.y += 0.01;
@@ -241,6 +246,11 @@ void update(void){
                 { projected_points[1].x, projected_points[1].y },
                 { projected_points[2].x, projected_points[2].y },
             },
+            .texcoords = {
+                { mesh_face.a_uv.u, mesh_face.a_uv.v },
+                { mesh_face.b_uv.u, mesh_face.b_uv.v },
+                { mesh_face.c_uv.u, mesh_face.c_uv.v }
+            },
             // every triangle has a colour (as does each face)
             .color = triangle_color,
             .avg_depth = avg_depth
@@ -282,12 +292,12 @@ void render(void){
 
         // Draw textured triangle
         if (render_method == RENDER_TEXTURED || render_method == RENDER_TEXTURED_WIRE) {
-            //draw_textured_triangle(
-            //    triangle.points[0].x, triangle.points[0].y, // vertex A
-            //    triangle.points[1].x, triangle.points[1].y, // vertex B
-            //    triangle.points[2].x, triangle.points[2].y, // vertex C                                                        
-            //    triangle.color
-            //);
+            draw_textured_triangle(
+                triangle.points[0].x, triangle.points[0].y, triangle.texcoords[0].u, triangle.texcoords[0].v,  // vertex A
+                triangle.points[1].x, triangle.points[1].y, triangle.texcoords[1].u, triangle.texcoords[1].v,  // vertex B
+                triangle.points[2].x, triangle.points[2].y, triangle.texcoords[2].u, triangle.texcoords[2].v,   // vertex C
+                mesh_texture                                                      
+            );
 
         }
 
