@@ -223,7 +223,7 @@ void update(void){
             projected_points[j].y *= (window_height / 2.0);
 
             // Invert the y values to account for flipped screen y coordinates
-            projected_points[j].y *= -1;
+            //projected_points[j].y *= -1;
 
             // translate the projected points to the middle of the screen
             projected_points[j].x += (window_width / 2.0);
