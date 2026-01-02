@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <SDL2/SDL.h>
 #include <math.h>
+#include "upng.h"
 #include "display.h"
 #include "vector.h"
 #include "light.h"
@@ -39,7 +40,7 @@ void setup(void){
     // Creating a SDL texture that is used to display the color buffer
     color_buffer_texture = SDL_CreateTexture(
 	    renderer,
-	    SDL_PIXELFORMAT_ARGB8888,
+	    SDL_PIXELFORMAT_RGBA32,
 	    SDL_TEXTUREACCESS_STREAMING,
 	    window_width,
 	    window_height
@@ -53,14 +54,16 @@ void setup(void){
     proj_matrix = mat4_make_perspective(fov, aspect, znear, zfar);
    
     // Load the hardcoded texture data from the static array
-    mesh_texture = (uint32_t*)REDBRICK_TEXTURE;
-    texture_width = 64;
-    texture_height = 64;
+    //mesh_texture = (uint32_t*)REDBRICK_TEXTURE;
+    //texture_width = 64;
+    //texture_height = 64;
 
     // Loads the cube values in the mesh data structure
     load_cube_mesh_data();
+    load_png_texture_data("./assets/cube.png");
     //load_obj_file_data("./assets/f22.obj");
     //load_obj_file_data("./assets/cube.obj");
+
 }
 
 void process_input(void){
@@ -332,6 +335,7 @@ void render(void){
 // Free memory that was dynamically allocated
 void free_resources(void) {
     free(color_buffer);
+    upng_free(png_texture);
     array_free(mesh.faces);
     array_free(mesh.vertices);
 }
