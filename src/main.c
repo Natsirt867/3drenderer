@@ -59,9 +59,9 @@ void setup(void){
     //texture_height = 64;
 
     // Loads the cube values in the mesh data structure
-    load_cube_mesh_data();
-    load_png_texture_data("./assets/cube.png");
-    //load_obj_file_data("./assets/f22.obj");
+    //load_cube_mesh_data();
+    load_png_texture_data("./assets/f117.png");
+    load_obj_file_data("./assets/f117.obj");
     //load_obj_file_data("./assets/cube.obj");
 
 }
@@ -135,7 +135,7 @@ void update(void){
     // Change the mesh scale/rotation values per animation frame
     mesh.rotation.x += 0.01;
     mesh.rotation.y += 0.01;
-    mesh.rotation.z += 0.01;
+    mesh.rotation.z += 0.004;
 
     //mesh.scale.x += 0.01;
     //mesh.scale.y += 0.01;
@@ -154,9 +154,9 @@ void update(void){
         face_t mesh_face = mesh.faces[i];
         
         vec3_t face_vertices[3];
-        face_vertices[0] = mesh.vertices[mesh_face.a - 1];
-        face_vertices[1] = mesh.vertices[mesh_face.b - 1];
-        face_vertices[2] = mesh.vertices[mesh_face.c - 1];
+        face_vertices[0] = mesh.vertices[mesh_face.a];
+        face_vertices[1] = mesh.vertices[mesh_face.b];
+        face_vertices[2] = mesh.vertices[mesh_face.c];
     
         //triangle_t projected_triangle;
 
@@ -316,9 +316,9 @@ void render(void){
 
         // Draw triangle vertex points
         if (render_method == RENDER_WIRE_VERTEX) {
-            draw_rect(triangle.points[0].x - 3, triangle.points[0].y - 3, 6, 6, 0xFFFF0000); // vertex A
-            draw_rect(triangle.points[1].x - 3, triangle.points[1].y - 3, 6, 6, 0xFFFF0000); // vertex B
-            draw_rect(triangle.points[2].x - 3, triangle.points[2].y - 3, 6, 6, 0xFFFF0000); // vertex C
+            draw_rect(triangle.points[0].x - 3, triangle.points[0].y - 3, 6, 6, 0xFF0000FF); // vertex A
+            draw_rect(triangle.points[1].x - 3, triangle.points[1].y - 3, 6, 6, 0xFF0000FF); // vertex B
+            draw_rect(triangle.points[2].x - 3, triangle.points[2].y - 3, 6, 6, 0xFF0000FF); // vertex C
         } 
     }   
 
