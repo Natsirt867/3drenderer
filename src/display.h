@@ -25,6 +25,7 @@ enum render_method {
 extern SDL_Window* window;
 extern SDL_Renderer* renderer;
 extern uint32_t* color_buffer;
+extern float* z_buffer;
 extern SDL_Texture* color_buffer_texture;
 extern int window_width;
 extern int window_height;
@@ -39,6 +40,7 @@ void draw_grid(void);
 
 void render_color_buffer(void);
 void clear_color_buffer(color_t color);
+void clear_z_buffer();
 void destroy_window(void);
 
 #endif

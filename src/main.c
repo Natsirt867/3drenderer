@@ -16,11 +16,12 @@
 #define M_PI 3.1415926535
 
 // Array of triangles that should be rendered frame by frame
-triangle_t* triangles_to_render = NULL;
+//triangle_t* triangles_to_render = NULL;
 
 // Global variables for execution status and game loop
 vec3_t camera_position = { .x = 0, .y = 0, .z = 0 };
 mat4_t proj_matrix;
+mat4_t world_matrix;
 
 static enum cull_method cull_method;
 static enum render_method render_method;
@@ -28,14 +29,23 @@ static enum render_method render_method;
 bool is_running = false;
 int previous_frame_time = 0;
 
+///////////////////////////////////////////////////////////////////////////////
+// Array to store triangles that should be rendered each frame
+///////////////////////////////////////////////////////////////////////////////
+#define MAX_TRIANGLES 10000
+triangle_t triangles_to_render[MAX_TRIANGLES];
+int num_triangles_to_render = 0;
+
 
 // Setup function to initialize variables and game objects
 void setup(void){
+    // Initialize render mode and triangle culling method
     render_method = RENDER_WIRE;
     cull_method = CULL_BACKFACE;
 
     // Allocates the memory in bytes required to hold for color_buffer, using sizeof to allocate the # of bytes required
     color_buffer = (uint32_t*) malloc(sizeof(uint32_t) * window_width * window_height);
+    z_buffer = (float*)malloc(sizeof(float) * window_width * window_height);
 
     // Creating a SDL texture that is used to display the color buffer
     color_buffer_texture = SDL_CreateTexture(
@@ -60,8 +70,8 @@ void setup(void){
 
     // Loads the cube values in the mesh data structure
     //load_cube_mesh_data();
-    load_png_texture_data("./assets/f117.png");
-    load_obj_file_data("./assets/f117.obj");
+    load_png_texture_data("./assets/f22.png");
+    load_obj_file_data("./assets/f22.obj");
     //load_obj_file_data("./assets/cube.obj");
 
 }
@@ -105,20 +115,6 @@ void process_input(void){
     }
 }
 
-/*
- * Function that receives a 3D vector and returns a 2D point
- */
-/*
-vec2_t project(vec3_t point) {
-    vec2_t projected_point = {
-	.x = (fov_factor * point.x) / point.z, 
-	.y = (fov_factor * point.y) / point.z
-    };
-
-    return projected_point;
-}*/
-// Loads the cube values in the mesh data structure}
-
 void update(void){
     //while (!SDL_TICKS_PASSED(SDL_GetTicks(), previous_frame_time + FRAME_TARGET_TIME));
     int time_to_wait = FRAME_TARGET_TIME - (SDL_GetTicks() - previous_frame_time);
@@ -130,16 +126,16 @@ void update(void){
     previous_frame_time = SDL_GetTicks();
 
     // Initialize the array of triangles to render
-    triangles_to_render = NULL;
+    num_triangles_to_render = 0;
 
     // Change the mesh scale/rotation values per animation frame
-    mesh.rotation.x += 0.01;
-    mesh.rotation.y += 0.01;
-    mesh.rotation.z += 0.004;
+    mesh.rotation.x += 0.006;
+    mesh.rotation.y += 0.000;
+    mesh.rotation.z += 0.000;
 
     //mesh.scale.x += 0.01;
     //mesh.scale.y += 0.01;
-    mesh.translation.z = 5.0;
+    mesh.translation.z = 4.0;
 
     // Create a scale and translation matrix that will be used to multiply the mesh vertices
     mat4_t scale_matrix = mat4_make_scale(mesh.scale.x, mesh.scale.y, mesh.scale.z);
@@ -234,9 +230,6 @@ void update(void){
 
         }
 
-        // Calculate the avg_depth for each face based on the vertices after transformation
-        float avg_depth = (transformed_vertices[0].z + transformed_vertices[1].z + transformed_vertices[2].z) / 3.0;
-
         // calculate the shade intensity based on how aligned is the face normal and the inverse of the light (ray)direction
         float light_intensity_factor = -vec3_dot(normal, light.direction);
 
@@ -256,20 +249,12 @@ void update(void){
             },
             // every triangle has a colour (as does each face)
             .color = triangle_color,
-            .avg_depth = avg_depth
         };
 
-        // Save the projected triangle in the array of triangles to render
-        //triangles_to_render[i] = projected_triangle; 
-        array_push(triangles_to_render, projected_triangle);
+        if (num_triangles_to_render < MAX_TRIANGLES) {
+            triangles_to_render[num_triangles_to_render++] = projected_triangle;
+        }
     }
-
-    // sort avg_depth of triangle faces for all z vertices per triangle
-    // painters algorithm
-    avg_depth_bubble_sort(triangles_to_render, array_length(triangles_to_render));
-    /*for (int t = 0; t < array_length(triangles_to_render); t++) {
-        printf("%.3f\n",triangles_to_render[t].avg_depth);
-    }*/
 }
 
 void render(void){
@@ -278,17 +263,17 @@ void render(void){
     draw_grid();
 
     //Loop all projected points and render them
-    int num_of_triangles = array_length(triangles_to_render);
-    for (int i = 0; i < num_of_triangles; i++){
+    // int num_of_triangles = array_length(triangles_to_render);
+    for (int i = 0; i < num_triangles_to_render; i++){
         triangle_t triangle = triangles_to_render[i];
     
 
         // Draw filled triangle
         if (render_method == RENDER_FILL_TRIANGLE || render_method == RENDER_FILL_TRIANGLE_WIRE) {
             draw_filled_triangle(
-                triangle.points[0].x, triangle.points[0].y, // vertex A
-                triangle.points[1].x, triangle.points[1].y, // vertex B
-                triangle.points[2].x, triangle.points[2].y, // vertex C                                                        
+                triangle.points[0].x, triangle.points[0].y, triangle.points[0].z, triangle.points[0].w, // vertex A
+                triangle.points[1].x, triangle.points[1].y, triangle.points[1].z, triangle.points[1].w, // vertex B
+                triangle.points[2].x, triangle.points[2].y, triangle.points[2].z, triangle.points[2].w, // vertex C                                                        
                 triangle.color
             );
         };
@@ -323,11 +308,13 @@ void render(void){
     }   
 
     // draw_triangle(300, 100, 50, 400, 500, 700, 0xFF00FF00);
-    array_free(triangles_to_render);
+    // array_free(triangles_to_render);
 
     render_color_buffer();
     
     clear_color_buffer(0xFF000000);
+
+    clear_z_buffer();
 
     SDL_RenderPresent(renderer);
 }
@@ -335,6 +322,7 @@ void render(void){
 // Free memory that was dynamically allocated
 void free_resources(void) {
     free(color_buffer);
+    free(z_buffer);
     upng_free(png_texture);
     array_free(mesh.faces);
     array_free(mesh.vertices);

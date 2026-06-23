@@ -6,6 +6,8 @@ SDL_Renderer* renderer = NULL;
 
 // Also known as frame buffer in other books, pointer to an array of color_buffer
 uint32_t* color_buffer = NULL;
+float* z_buffer = NULL;
+
 SDL_Texture* color_buffer_texture = NULL;
 
 int window_width = 800;
@@ -66,6 +68,14 @@ void clear_color_buffer(color_t color){
 	    for (int x = 0; x < window_width; x++){
 	        color_buffer[(window_width * y) + x] = color;
     	}
+    }
+}
+
+void clear_z_buffer(){
+    for (int y = 0; y < window_height; y++) {
+        for (int x = 0; x < window_width; x++) {
+            z_buffer[(window_width * y) + x] = 1.0;
+        }
     }
 }
 
